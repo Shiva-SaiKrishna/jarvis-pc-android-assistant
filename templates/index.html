@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS System HUD</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body class="hud-body">
+    <!-- 3D Particle Grid Background -->
+    <div id="bg-3d-container" class="bg-3d-container"></div>
+    <!-- Background overlay effects -->
+    <div class="grid-overlay"></div>
+    <div class="scanlines"></div>
+    <div class="glow-vignette"></div>
+
+    <!-- Initialization Modal/Overlay -->
+    <div id="init-overlay" class="init-overlay">
+        <div class="init-content">
+            <h1 class="glitch" data-text="J.A.R.V.I.S.">J.A.R.V.I.S.</h1>
+            <p class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+            <div class="loader-ring">
+                <div></div><div></div><div></div><div></div>
+            </div>
+            <button id="btn-initialize" class="btn-glow-blue">INITIALIZE CORE</button>
+        </div>
+    </div>
+
+    <!-- Main HUD Dashboard Container -->
+    <div class="hud-container hidden">
+        
+        <!-- Header -->
+        <header class="hud-header">
+            <div class="header-left">
+                <span class="system-status"><i class="fa-solid fa-shield-halved pulsing-cyan"></i> SECURE LINK STABLE</span>
+                <span class="system-id">CORE_ID: DECT-990-JARV</span>
+            </div>
+            <div class="header-center">
+                <h1 class="header-title">SYSTEM INTERFACE PANEL</h1>
+            </div>
+            <div class="header-right">
+                <span id="live-time" class="tech-font">00:00:00</span>
+                <button id="btn-settings" class="btn-settings" title="Configure System Settings"><i class="fa-solid fa-gear"></i></button>
+                <span class="status-indicator online"></span>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="hud-main-grid">
+            
+            <!-- Left Side: System Metrics Gauges -->
+            <section class="hud-panel left-panel">
+                <div class="hud-panel-brackets"></div>
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-gauge-high"></i> DIAGNOSTICS</h2>
+                    <span class="panel-decorator"></span>
+                </div>
+                <div class="panel-body diagnostics-grid">
+                    <!-- CPU Gauge -->
+                    <div class="metric-card">
+                        <div class="metric-title">PROCESSOR LOAD</div>
+                        <div class="circle-gauge-container">
+                            <svg class="gauge-svg" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle id="cpu-gauge" class="gauge-progress" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="gauge-value"><span id="cpu-val">0</span>%</div>
+                        </div>
+                        <div class="metric-footer">Intel(R) Core(TM) i7</div>
+                    </div>
+
+                    <!-- RAM Gauge -->
+                    <div class="metric-card">
+                        <div class="metric-title">MEMORY ALLOC</div>
+                        <div class="circle-gauge-container">
+                            <svg class="gauge-svg" viewBox="0 0 100 100">
+                                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                <circle id="ram-gauge" class="gauge-progress" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="gauge-value"><span id="ram-val">0</span>%</div>
+                        </div>
+                        <div class="metric-footer"><span id="ram-used">0</span> GB</div>
+                    </div>
+
+                    <!-- Disk Storage -->
+                    <div class="metric-card disk-card">
+                        <div class="metric-title">STORAGE CAPACITY</div>
+                        <div class="bar-gauge-container">
+                            <div class="bar-header">
+                                <span>SYSTEM (C:)</span>
+                                <span><span id="disk-val">0</span>% USED</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div id="disk-bar" class="progress-bar-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="bar-footer">
+                                <span>Free: <span id="disk-free">0</span> GB</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Uptime and Battery Info -->
+                    <div class="status-summary-card">
+                        <div class="summary-row">
+                            <span class="label">OS PLATFORM:</span>
+                            <span id="os-val" class="value text-truncate">Windows 10</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">SYSTEM UPTIME:</span>
+                            <span id="uptime-val" class="value">0h 0m</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">POWER STATUS:</span>
+                            <span id="battery-val" class="value">100% (Plugged)</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel: The Arc Reactor & Core Controls -->
+            <section class="hud-panel center-panel">
+                <div class="hud-panel-brackets"></div>
+                <div class="panel-header text-center">
+                    <h2><i class="fa-solid fa-atom"></i> COGNITIVE CORE</h2>
+                    <span class="panel-decorator center"></span>
+                </div>
+                <div class="panel-body reactor-container">
+                    
+                    <!-- Arc Reactor 3D Hologram Core -->
+                    <div class="reactor-wrapper" id="reactor-core">
+                        <!-- HUD SVG Overlay -->
+                        <div class="hud-svg-overlay">
+                            <svg viewBox="0 0 400 400" class="hud-svg-content">
+                                <!-- Crosshairs -->
+                                <line x1="200" y1="30" x2="200" y2="130" class="hud-crosshair" />
+                                <line x1="200" y1="270" x2="200" y2="370" class="hud-crosshair" />
+                                <line x1="30" y1="200" x2="130" y2="200" class="hud-crosshair" />
+                                <line x1="270" y1="200" x2="370" y2="200" class="hud-crosshair" />
+                                
+                                <!-- Concentric Arc Rings -->
+                                <circle cx="200" cy="200" r="145" class="hud-ring-arc ring-outer" />
+                                <circle cx="200" cy="200" r="120" class="hud-ring-arc ring-middle" />
+                                <circle cx="200" cy="200" r="95" class="hud-ring-arc ring-inner" />
+                                
+                                <!-- Scanner Sweeps -->
+                                <circle cx="200" cy="200" r="160" class="hud-scanner scan-clockwise" />
+                                <circle cx="200" cy="200" r="160" class="hud-scanner scan-counter" />
+                                
+                                <!-- Circular Ticks Container -->
+                                <g id="hud-ticks" class="hud-ticks"></g>
+                            </svg>
+                        </div>
+                        <div id="reactor-3d-container" class="reactor-3d-container"></div>
+                    </div>
+
+                    <div class="voice-status-wrapper">
+                        <div id="voice-indicator" class="voice-indicator">
+                            <span class="pulse-ring"></span>
+                            <span id="voice-status-text">REACTOR ONLINE - IDLE</span>
+                        </div>
+                        
+                        <!-- Bouncing Equalizer Waveform -->
+                        <div id="hud-waveform" class="hud-waveform"></div>
+                        
+                        <!-- Manual Listening Mode Controls -->
+                        <div class="core-controls">
+                            <button type="button" id="btn-start-listening" class="btn-control btn-listening-mode"><i class="fa-solid fa-microphone"></i> LISTEN</button>
+                            <button type="button" id="btn-stop-listening" class="btn-control btn-idle-mode"><i class="fa-solid fa-microphone-slash"></i> IDLE</button>
+                        </div>
+                        
+                        <div id="transcript-preview" class="transcript-preview">
+                            "Click the reactor or use the controls below to command JARVIS"
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Interaction & Console Logs -->
+            <section class="hud-panel right-panel">
+                <div class="hud-panel-brackets"></div>
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-terminal"></i> COMMAND CONSOLE</h2>
+                    <span class="panel-decorator"></span>
+                </div>
+                <div class="panel-body console-body">
+                    <!-- Chat Message Area -->
+                    <div id="chat-history" class="chat-history">
+                        <div class="message jarvis">
+                            <div class="msg-header">
+                                <span class="sender"><i class="fa-solid fa-robot"></i> JARVIS</span>
+                                <span class="time">00:00</span>
+                            </div>
+                            <div class="msg-content">
+                                JARVIS. I am Shiva's personalised AI for doing his works.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Command Input Bar -->
+                    <form id="command-form" class="command-form">
+                        <div class="input-wrapper">
+                            <span class="prompt-symbol">&gt;</span>
+                            <input type="text" id="cmd-input" placeholder="Enter voice protocol or query..." autocomplete="off">
+                            <button type="button" id="btn-input-cancel" class="btn-input-cancel" title="Cancel Active Protocols"><i class="fa-solid fa-ban"></i></button>
+                            <button type="submit" class="btn-send"><i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+        <!-- Floating Media Player Widget -->
+        <div id="media-player-container" class="media-player-container hidden">
+            <div class="media-player-header">
+                <h3><i class="fa-brands fa-youtube"></i> JARVIS PLAYBACK CORE</h3>
+                <button id="btn-close-media" class="btn-close-media">&times;</button>
+            </div>
+            <div class="media-player-body">
+                <div id="yt-player-wrapper"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- UI click sounds (Synthesized via AudioContext) -->
+    <script>
+        // Sound effects helper using Web Audio API
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+        
+        function playBeep(freq, type, duration, vol=0.1) {
+            if (!audioCtx) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("[JARVIS] Failed to play beep sound:", e);
+            }
+        }
+
+        function playStartupSound() {
+            playBeep(220, 'sawtooth', 0.1, 0.05);
+            setTimeout(() => playBeep(440, 'sine', 0.15, 0.08), 100);
+            setTimeout(() => playBeep(880, 'sine', 0.3, 0.1), 250);
+        }
+
+        function playClickSound() {
+            playBeep(1200, 'sine', 0.05, 0.08);
+        }
+
+        function playListenStartSound() {
+            playBeep(660, 'sine', 0.08, 0.08);
+            setTimeout(() => playBeep(880, 'sine', 0.08, 0.08), 80);
+        }
+
+        function playListenSuccessSound() {
+            playBeep(880, 'sine', 0.08, 0.08);
+            setTimeout(() => playBeep(1100, 'sine', 0.12, 0.08), 80);
+        }
+
+        function playErrorSound() {
+            playBeep(300, 'sawtooth', 0.2, 0.1);
+        }
+    </script>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="settings-modal hidden">
+        <div class="settings-content glassmorphic">
+            <div class="settings-header">
+                <h3><i class="fa-solid fa-sliders"></i> CORE CONFIGURATION</h3>
+                <button id="btn-close-settings" class="btn-close-modal">&times;</button>
+            </div>
+            <div class="settings-body">
+                <div class="config-group">
+                    <label for="input-api-key"><i class="fa-solid fa-key"></i> GEMINI API KEY</label>
+                    <div class="api-key-input-wrapper">
+                        <input type="password" id="input-api-key" placeholder="Enter Gemini API Key (starts with AIzaSy)...">
+                        <button type="button" id="btn-toggle-key-visibility" class="btn-icon"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <small>Get a free API key from <a href="https://aistudio.google.com/" target="_blank" style="color: #00f0ff; text-decoration: underline;">Google AI Studio</a>. Stored permanently in `api_key.txt` and Windows user environment.</small>
+                </div>
+                <div class="config-status-row">
+                    <span>STATUS:</span>
+                    <span id="key-status-badge" class="badge badge-offline">OFFLINE STANDBY</span>
+                </div>
+                <div id="settings-message" class="settings-message"></div>
+            </div>
+            <div class="settings-footer">
+                <button id="btn-save-settings" class="btn-glow-blue">SAVE SETTINGS</button>
+                <button id="btn-clear-settings" class="btn-glow-orange">CLEAR KEY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Controller Script -->
+    <script src="/static/main.js?v=6"></script>
+</body>
+</html>
